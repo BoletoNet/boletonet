@@ -7,14 +7,16 @@ namespace BoletoNet.Arquivo
     {
         public override void LerArquivoRetorno(IBanco banco, Stream arquivo)
         {
-            var streamReader = new StreamReader(arquivo);
-            var linha = streamReader.ReadLine();
-            var textPosReader = new TextPosReader();
-            while (!string.IsNullOrEmpty(linha))
+            using (var streamReader = new StreamReader(arquivo))
             {
-                var linhaCbr643 = textPosReader.Read(linha);
-                OnLinhaLida(linhaCbr643);
-                linha = streamReader.ReadLine();
+                var linha = streamReader.ReadLine();
+                var textPosReader = new TextPosReader();
+                while (!string.IsNullOrEmpty(linha))
+                {
+                    var linhaCbr643 = textPosReader.Read(linha);
+                    OnLinhaLida(linhaCbr643);
+                    linha = streamReader.ReadLine();
+                }
             }
         }
     }

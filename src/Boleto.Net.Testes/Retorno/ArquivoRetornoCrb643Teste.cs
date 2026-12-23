@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 using BoletoNet;
@@ -55,6 +56,35 @@ namespace Boleto.Net.Testes.Retorno
             var linhaDetalhe = arquivoRetorno.Linhas.OfType<TrailerCbr643>().FirstOrDefault();
             Assert.IsNotNull(linhaDetalhe);
             Assert.AreEqual(3, linhaDetalhe.SequencialRegistro);
+        }
+
+        [TestMethod]
+        public void DeveFecharOArquivoDepoisDaLeitura()
+        {
+            var arquivo = new MemoryStream(Encoding.UTF8.GetBytes(ARQUIVO_RETORNO));
+
+            new ArquivoRetornoCrb643().LerArquivoRetorno(new Banco(001), arquivo);
+
+            Assert.IsFalse(arquivo.CanRead);
+        }
+
+        [TestMethod]
+        public void DeveFecharOArquivoQuandoALeituraFalha()
+        {
+            var arquivo = new MemoryStream(Encoding.UTF8.GetBytes("linha invalida"));
+            var leituraFalhou = false;
+
+            try
+            {
+                new ArquivoRetornoCrb643().LerArquivoRetorno(new Banco(001), arquivo);
+            }
+            catch (Exception)
+            {
+                leituraFalhou = true;
+            }
+
+            Assert.IsTrue(leituraFalhou);
+            Assert.IsFalse(arquivo.CanRead);
         }
 
         [TestMethod]
